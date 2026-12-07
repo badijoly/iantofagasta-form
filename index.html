@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noticia &amp; Proyección · IAntofagasta</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0f131a;
+      --card: #171c26;
+      --border: #2a3242;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --code-foreground: #e2e8f0;
+      --primary: #38bdf8;
+      --primary-foreground: #082f49;
+      --success: #34d399;
+      --error: #fb7185;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f8fafc;
+        --card: #ffffff;
+        --border: #e2e8f0;
+        --foreground: #0f172a;
+        --muted-foreground: #475569;
+        --placeholder: #94a3b8;
+        --code-foreground: #1e293b;
+        --primary: #0284c7;
+        --primary-foreground: #ffffff;
+        --success: #059669;
+        --error: #e11d48;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-8 font-sans">
+  <div class="max-w-3xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="border-b border-[var(--border)] pb-4">
+      <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+        IAntofagasta · Laboratorio de Futuro
+      </div>
+      <h1 class="text-xl sm:text-2xl font-bold mt-1">
+        📰 Noticia &amp; Proyección — Constructor de Consulta
+      </h1>
+      <p class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-1">
+        Completa los campos que necesites, haz clic en <strong>Copiar consulta</strong> y pégala en el chat para recibir la proyección, el guión RRSS y el respaldo PDF.
+      </p>
+    </header>
+
+    <!-- 1. Noticia y Fecha -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div>
+        <label for="news_text" class="block text-sm font-semibold mb-1.5">
+          1. Noticia o hecho actual <span class="text-[var(--error)]">*</span>
+        </label>
+        <textarea
+          id="news_text"
+          rows="4"
+          placeholder="Pega aquí el titular, noticia o escenario que quieres proyectar para Antofagasta..."
+          class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] placeholder-[var(--placeholder)] p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+        ></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label for="target_date" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">
+            2. Fecha futura (hasta 2050-12-31)
+          </label>
+          <input
+            id="target_date"
+            type="date"
+            value="2034-08-15"
+            min="2026-12-07"
+            max="2050-12-31"
+            class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+          />
+        </div>
+
+        <div>
+          <label for="backend" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">
+            Motor IA
+          </label>
+          <select
+            id="backend"
+            class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+          >
+            <option value="auto">auto (Ollama / Gemini)</option>
+            <option value="gemini">gemini</option>
+            <option value="ollama">ollama (local)</option>
+            <option value="offline">offline</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="pdf_backup" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">
+            Respaldo PDF
+          </label>
+          <select
+            id="pdf_backup"
+            class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+          >
+            <option value="Sí">Sí (generar PDF)</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Filtros Poblacionales -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-semibold">3. Filtros de Población (opcionales)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Si no seleccionas ninguno, se proyectará sobre toda la comuna.
+          </p>
+        </div>
+        <button
+          id="reset_btn"
+          type="button"
+          class="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition"
+        >
+          Limpiar filtros
+        </button>
+      </div>
+
+      <div id="filters_grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- 3. Acciones y Vista Previa -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <span class="text-sm font-semibold">4. Consulta generada para el chat</span>
+        <button
+          id="copy_btn"
+          type="button"
+          class="px-4 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 transition cursor-pointer"
+        >
+          📋 Copiar consulta
+        </button>
+      </div>
+
+      <pre
+        id="preview_box"
+        class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--code-foreground)] p-3 text-xs whitespace-pre-wrap break-words font-mono"
+      ></pre>
+
+      <div id="copy_status" class="text-xs text-[var(--success)] hidden">
+        ✓ Consulta copiada al portapapeles. Pégala en el chat para ejecutar la proyección.
+      </div>
+      <div id="error_status" class="text-xs text-[var(--error)] hidden">
+        ⚠️ Ingresa primero una noticia o hecho actual en el campo 1.
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const FILTER_SCHEMA = [
+      {
+        key: "macrozona",
+        label: "Macrozona",
+        options: ["Centro Histórico", "Centro-Norte", "Centro-Sur", "Norte / La Chimba", "Sur / Coviefi-Coloso"],
+      },
+      {
+        key: "age_group",
+        label: "Tramo Etario",
+        options: ["0-14", "15-29", "30-44", "45-64", "65+"],
+      },
+      {
+        key: "sex",
+        label: "Género",
+        options: ["Hombre", "Mujer"],
+      },
+      {
+        key: "quintil",
+        label: "Quintil Ingresos",
+        options: ["Q1", "Q2", "Q3", "Q4", "Q5"],
+      },
+      {
+        key: "employment_formality",
+        label: "Formalidad Laboral",
+        options: [
+          "Dependiente Formal",
+          "Independiente / Cuenta Propia",
+          "Independiente / Informal",
+          "Desocupado",
+          "Inactivo / Cuidados / Estudiante",
+          "Jubilado / Inactivo",
+          "No aplica (Menor)",
+        ],
+      },
+      {
+        key: "education_level",
+        label: "Nivel Educacional",
+        options: [
+          "Básica / Inicial",
+          "Básica o Menos",
+          "Media",
+          "Media / Técnica",
+          "Superior / Técnica",
+          "Superior / Universitaria",
+        ],
+      },
+      {
+        key: "household_type",
+        label: "Composición Familiar",
+        options: [
+          "Nuclear Biparental c/ Hijos",
+          "Nuclear Biparental s/ Hijos",
+          "Nuclear Monoparental",
+          "Extenso / Compuesto",
+          "Unipersonal",
+          "Sin Núcleo",
+        ],
+      },
+      {
+        key: "economic_sector",
+        label: "Sector Económico",
+        options: [
+          "Minería y Energía",
+          "Comercio y Turismo",
+          "Construcción e Inmobiliaria",
+          "Servicios, Salud y Educación",
+          "Transporte y Logística",
+          "No aplica / Inactivo",
+        ],
+      },
+      {
+        key: "migration_origin",
+        label: "Migración",
+        options: ["Nacido en Chile", "Inmigrante"],
+      },
+    ];
+
+    const grid = document.getElementById("filters_grid");
+    FILTER_SCHEMA.forEach((f) => {
+      const wrap = document.createElement("div");
+      const lbl = document.createElement("label");
+      lbl.htmlFor = `f_${f.key}`;
+      lbl.className = "block text-xs font-semibold text-[var(--muted-foreground)] mb-1";
+      lbl.textContent = f.label;
+
+      const sel = document.createElement("select");
+      sel.id = `f_${f.key}`;
+      sel.className = "w-full rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[var(--primary)]";
+
+      const allOpt = document.createElement("option");
+      allOpt.value = "";
+      allOpt.textContent = "Todos";
+      sel.appendChild(allOpt);
+
+      f.options.forEach((optVal) => {
+        const opt = document.createElement("option");
+        opt.value = optVal;
+        opt.textContent = optVal;
+        sel.appendChild(opt);
+      });
+
+      sel.addEventListener("change", updatePreview);
+      wrap.appendChild(lbl);
+      wrap.appendChild(sel);
+      grid.appendChild(wrap);
+    });
+
+    function buildPrompt() {
+      const news = document.getElementById("news_text").value.trim() || "[Escribe aquí la noticia]";
+      const date = document.getElementById("target_date").value || "2034-08-15";
+      const backend = document.getElementById("backend").value;
+      const pdf = document.getElementById("pdf_backup").value;
+
+      const activeFilters = [];
+      FILTER_SCHEMA.forEach((f) => {
+        const val = document.getElementById(`f_${f.key}`).value;
+        if (val) activeFilters.push(`- ${f.label}: ${val}`);
+      });
+
+      const lines = [
+        "Ejecutar Noticia & Proyección (Laboratorio de Futuro):",
+        `• Noticia: ${news}`,
+        `• Fecha futura: ${date}`,
+        `• Motor IA: ${backend}`,
+        `• Respaldo PDF: ${pdf}`,
+        "• Guión Base RRSS: Sí",
+      ];
+      if (activeFilters.length > 0) {
+        lines.push("• Filtros poblacionales:");
+        lines.push(...activeFilters);
+      } else {
+        lines.push("• Filtros poblacionales: Toda la comuna (sin filtros)");
+      }
+      return lines.join("\n");
+    }
+
+    function updatePreview() {
+      document.getElementById("preview_box").textContent = buildPrompt();
+    }
+
+    document.getElementById("news_text").addEventListener("input", () => {
+      document.getElementById("error_status").classList.add("hidden");
+      updatePreview();
+    });
+    document.getElementById("target_date").addEventListener("change", updatePreview);
+    document.getElementById("backend").addEventListener("change", updatePreview);
+    document.getElementById("pdf_backup").addEventListener("change", updatePreview);
+
+    document.getElementById("reset_btn").addEventListener("click", () => {
+      FILTER_SCHEMA.forEach((f) => {
+        document.getElementById(`f_${f.key}`).value = "";
+      });
+      updatePreview();
+    });
+
+    document.getElementById("copy_btn").addEventListener("click", async () => {
+      const news = document.getElementById("news_text").value.trim();
+      const err = document.getElementById("error_status");
+      const ok = document.getElementById("copy_status");
+      if (!news) {
+        err.classList.remove("hidden");
+        ok.classList.add("hidden");
+        return;
+      }
+      err.classList.add("hidden");
+      const text = buildPrompt();
+      try {
+        await navigator.clipboard.writeText(text);
+        ok.classList.remove("hidden");
+        setTimeout(() => ok.classList.add("hidden"), 4000);
+      } catch {
+        const box = document.getElementById("preview_box");
+        const range = document.createRange();
+        range.selectNodeContents(box);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    });
+
+    updatePreview();
+  </script>
+</body>
+</html>
